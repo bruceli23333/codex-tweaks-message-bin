@@ -40,10 +40,9 @@ async function run(width, height, deviceScaleFactor, colorScheme) {
       await page.keyboard.press('Escape');
       await find('dialog[open]').waitFor({ state: 'hidden' });
     };
-    async function mount() {
-      await page.evaluate(async code => {
-        // Use local calendar dates, including the end of a leap-year February.
-        window.now = new Date(2024, 0, 31, 12).getTime();
+    async function mount(year = 2024) {
+      await page.evaluate(async ({ code, year }) => {
+        window.now = new Date(year, 0, 31, 12).getTime();
         Date.now = () => window.now;
         window.papers = 0;
         new MutationObserver(changes => {
@@ -60,9 +59,14 @@ async function run(width, height, deviceScaleFactor, colorScheme) {
           if (!callbacks.length && typeof fn === 'function') callbacks.push(fn);
           window.dispose = async () => { for (const cb of callbacks.reverse()) await cb(); };
         } finally { URL.revokeObjectURL(src); }
-      }, source);
+      }, { code: source, year });
       await bin('left').waitFor();
       await bin('right').waitFor();
+    }
+    const markKeys = () => page.evaluate(() =>
+      Object.keys(localStorage).filter(key => key.startsWith('ct-message-bin.v1.')));
+    async function checkDialog() {
+      assert.doesNotMatch(await find('dialog[open]').innerText(), /一个月|可恢复至|已过恢复期|Invalid Date|NaN/);
     }
     async function checkHover(expected) {
       const state = await find(action).evaluate(el => {
@@ -99,6 +103,7 @@ async function run(width, height, deviceScaleFactor, colorScheme) {
     await checkHover(true);
     await find(action).click();
     await confirm.waitFor();
+    await checkDialog();
     await checkGroup(false);
     await close();
     assert.equal(await page.evaluate(() => window.papers), 0);
@@ -115,41 +120,82 @@ async function run(width, height, deviceScaleFactor, colorScheme) {
     await find(paper).waitFor({ state: 'detached' });
     assert.equal(await page.evaluate(() => window.papers), 1, 'one sheet for the whole reply');
     await checkGroup(true);
+    const [replyKey] = await markKeys();
+    assert.ok(replyKey);
     assert.ok((await box('#left article:last-child')).y < before.y - 80, 'reply released space');
     await bin('right').click();
     assert.equal(await restore.count(), 0, 'empty peer bin');
     await close();
     await page.reload();
-    await mount();
+    await mount(2044);
     await checkGroup(true);
     await bin('left').click();
-    assert.equal(await restore.count(), 1);
+    assert.equal(await restore.count(), 1, 'whole reply recoverable after 20 years and reload');
+    await checkDialog();
     await restore.click();
     await checkGroup(false);
     assert.equal((await box('#left article:last-child')).y, before.y);
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await find('#left .ask [data-ctmb-action]').click();
+    await checkDialog();
     await confirm.click();
+    const [promptKey] = await markKeys();
+    assert.ok(promptKey && promptKey !== replyKey);
     assert.equal(await page.evaluate(() => window.papers), 0);
     assert.ok(await find('#left .answer').isVisible());
     assert.ok(await find('#right .ask').isVisible());
-    await page.evaluate(() => { window.now = new Date(2024, 1, 29, 11, 59).getTime(); });
+    await page.evaluate(() => { window.now = new Date(2044, 1, 29, 11, 59).getTime(); });
     await bin('left').click();
-    assert.equal(await restore.count(), 1, 'still recoverable just before expiry');
+    assert.equal(await restore.count(), 1, 'recoverable before the old cutoff');
     await close();
     await page.evaluate(() => { window.now += 60000; });
     await bin('left').click();
-    assert.equal(await restore.count(), 0, 'expired after one calendar month');
+    assert.equal(await restore.count(), 1, 'recoverable at the old cutoff');
     await close();
-    assert.equal(await find('#left .ask').isVisible(), false, 'expired row stays hidden');
+    await page.reload();
+    await mount(2084);
+    assert.equal(await find('#left .ask').isVisible(), false, 'prompt stays hidden across decades');
+    await bin('left').click();
+    await checkDialog();
+    await restore.click();
+    assert.ok(await find('#left .ask').isVisible());
+    assert.deepEqual(await markKeys(), []);
+
+    // v1.3 stored either an object with a deadline or just "1" after cleanup.
+    await page.evaluate(([prompt, reply]) => {
+      localStorage.setItem(prompt, JSON.stringify({
+        role: 'user', at: new Date(2024, 0, 31, 12).getTime(), until: new Date(2024, 1, 29, 12).getTime()
+      }));
+      localStorage.setItem(reply, '1');
+    }, [promptKey, replyKey]);
+    await page.reload();
+    await mount(2084);
+    assert.equal(await find('#left .ask').isVisible(), false);
+    assert.equal(await find('#left .answer').isVisible(), false);
+    assert.ok(await find('#right .ask').isVisible());
+    await bin('right').click();
+    assert.equal(await restore.count(), 0, 'legacy marks stay in their own conversation');
+    await close();
+    await bin('left').click();
+    await checkDialog();
+    assert.equal(await restore.count(), 2, 'both legacy formats recoverable');
+    await find('dialog[open] .ctmb-row').filter({ hasText: 'Choose a shape.' }).locator('button').click();
+    await checkGroup(true);
+    assert.equal(await restore.count(), 1);
+    await restore.click();
+    await checkGroup(false);
+    assert.deepEqual(await markKeys(), []);
+    await find('#left .ask [data-ctmb-action]').click();
+    await confirm.click();
+    assert.equal(await find('#left .ask').isVisible(), false);
     await page.evaluate(() => window.dispose());
     assert.equal(await find('[data-ctmb-owned],[data-ctmb-reply],[data-ctmb-hidden],[data-ctmb-reading]').count(), 0);
     assert.equal(await page.evaluate(() => document.adoptedStyleSheets.length), 0);
     assert.ok(await find('#left .ask').isVisible(), 'unmount restores original markup');
     assert.deepEqual(errors, []);
     console.log('PASS', width, height, deviceScaleFactor, colorScheme,
-      'title bins, hover, grouped replies, motion, persistence, isolation, expiry and cleanup');
+      'title bins, hover, grouped replies, motion, persistence, isolation, indefinite restore, legacy recovery and cleanup');
   } finally { await browser.close(); }
 }
 

@@ -31,12 +31,6 @@ function stamp(source) {
   }
   return [a,b,c,d].map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
 }
-function nextMonth(t) {
-  const n=new Date(t), day=n.getDate();
-  n.setDate(1); n.setMonth(n.getMonth()+1);
-  n.setDate(Math.min(day,new Date(n.getFullYear(),n.getMonth()+1,0).getDate()));
-  return +n;
-}
 function date(t){
   const v=new Date(t), p=s=>String(s).padStart(2,'0');
   return v.getFullYear()+'年'+(v.getMonth()+1)+'月'+v.getDate()+'日 '+p(v.getHours())+':'+p(v.getMinutes());
@@ -1123,7 +1117,7 @@ function keepPlace(mark,getItems,finish){
   return {guard,start};
 }
 export function activate({onCleanup}={}){
-  let dead=false, running=false, queued=false, active=null, cleanupTimer, reading=null;
+  let dead=false, running=false, queued=false, active=null, reading=null;
   let items=new Map(), bins=new Map(), marks=new Map();
   const previousStyles=new Map();
   const styles=new CSSStyleSheet();
@@ -1151,28 +1145,20 @@ export function activate({onCleanup}={}){
     const loaded=new Map();
     try {
       const store=window.localStorage;
-      const now=Date.now();
-      let next=now+3600000;
       for(let i=0;i<store.length;i++){
         const k=store.key(i);
         if(!k?.startsWith(KEY))continue;
         const v=store.getItem(k);
-        if(v==='1'){loaded.set(k,true);continue;}
+        // Old versions kept only the key after expiration. It still identifies
+        // the row, so keep it recoverable without inventing a date or author.
+        if(v==='1'){loaded.set(k,{});continue;}
         let row;
         try{row=JSON.parse(v);}catch{continue;}
-        if(!Number.isFinite(row?.until)||!['user','assistant'].includes(row.role))continue;
-        if(row.until<=now){
-          loaded.set(k,true);
-          store.setItem(k,'1');
-        }else{
-          next=Math.min(next,row.until);
-          loaded.set(k,row);
-        }
+        if(!['user','assistant'].includes(row?.role))continue;
+        loaded.set(k,{role:row.role,at:Number.isFinite(row.at)?row.at:0});
       }
       marks=loaded;
       storageError=false;
-      clearTimeout(cleanupTimer);
-      cleanupTimer=setTimeout(()=>{load();applyAll();if(active?.view==='bin')showBin(active.pane);},Math.max(50,next-now+5));
     } catch {storageError=true;}
   }
   const relevant=(pane)=>{
@@ -1182,8 +1168,8 @@ export function activate({onCleanup}={}){
       known.add(item.key);
       for(const p of item.parts||[])if(p.key)known.add(p.key);
     }
-    return [...marks.entries()].filter(([key,row])=>(key.startsWith(local)||known.has(key))&&row!==true&&row.until>Date.now())
-      .sort((a,b)=>b[1].at-a[1].at);
+    return [...marks.entries()].filter(([key])=>key.startsWith(local)||known.has(key))
+      .sort((a,b)=>(b[1].at||0)-(a[1].at||0));
   };
   const title=t=>{
     const h=el('div','ctmb-title');
@@ -1191,7 +1177,7 @@ export function activate({onCleanup}={}){
     pop.setAttribute('aria-label',t);alert.textContent='';
     return h;
   };
-  const author=r=>r==='user'?'你':'助手';
+  const author=r=>r==='user'?'你':r==='assistant'?'助手':'历史消息';
   function display(item){
     if(!item?.body.isConnected)return '消息暂未加载，恢复后可在原对话查看。';
     if(item.bodies?.length)return item.bodies.map(contentText).join('\n\n');
@@ -1201,19 +1187,24 @@ export function activate({onCleanup}={}){
     bins.get(pane)?.motion.stop();
     load();sync();
     if(!pane.isConnected || dead)return close();
-    active={view:'bin',pane,scope:conversation(pane)};
+    const scope=conversation(pane);
+    active={view:'bin',pane,scope};
     const rows=relevant(pane),list=el('div','ctmb-list');
     if(!rows.length)list.append(el('div','ctmb-empty',storageError?'请检查客户端的本地存储权限。':'回收箱是空的'));
+    const byKey=new Map();
+    for(const item of items.values())if(item.pane===pane&&item.scope===scope){
+      byKey.set(item.key,item);
+      for(const part of item.parts||[])if(part.key)byKey.set(part.key,part);
+    }
     for(const [key,record] of rows){
       const card=el('div','ctmb-row'),flex=el('div','ctmb-flex'),left=el('div');
-      const parent=[...items.values()].find(x=>x.pane===pane&&(x.key===key||x.parts?.some(p=>p.key===key)));
-      const item=parent?.key===key?parent:parent?.parts?.find(p=>p.key===key);
-      left.append(el('div','ctmb-author',author(record.role)),el('div','ctmb-meta','可恢复至 '+date(record.until)));
+      const item=byKey.get(key);
+      left.append(el('div','ctmb-author',author(item?.role||record.role)),
+        el('div','ctmb-meta',record.at?'移入时间 '+date(record.at):'旧版记录 · 移入时间未知'));
       const restore=button('恢复','ctmb-plain',()=>{
         if(dead||active?.scope!==conversation(pane))return close();
         load();
-        const found=marks.get(key);
-        if(found===true||found?.until<=Date.now()){showBin(pane);alert.textContent='该条消息已过恢复期。';return;}
+        if(!marks.has(key)){showBin(pane);return;}
         try{localStorage.removeItem(key);}catch{alert.textContent='暂时无法写入本机存储。';return;}
         marks.delete(key);sync();
         if(relevant(pane).length)showBin(pane);
@@ -1233,7 +1224,7 @@ export function activate({onCleanup}={}){
       list.append(card);
     }
     pop.replaceChildren(title('消息回收箱'),el('p','ctmb-description',
-      '本机移除的消息可在一个月内恢复。到期后继续隐藏，账号原文仍保留。'),alert,list);
+      '永久可恢复。只要本机记录和账号原文仍在，就能随时恢复到原位。'),alert,list);
     if(!pop.open)pop.showModal();
     pop.querySelector('.ctmb-x').focus({preventScroll:true});
   }
@@ -1256,7 +1247,7 @@ export function activate({onCleanup}={}){
       if(!fresh || fresh.key!==item.key || !item.row.isConnected || display(fresh)!==message){
         alert.textContent='这条消息已更新，请关闭后重新选择。';return;
       }
-      const now=Date.now(), record={role:item.role,at:now,until:nextMonth(now)};
+      const record={role:item.role,at:Date.now()};
       try{
         if(localStorage.getItem(item.key)===null)localStorage.setItem(item.key,JSON.stringify(record));
       }catch{alert.textContent='本机存储写入失败，消息仍保留在原位。';return;}
@@ -1273,7 +1264,7 @@ export function activate({onCleanup}={}){
     });
     footer.append(no,yes);
     pop.replaceChildren(title(reply?'将整次回复移入回收箱？':'将这条消息移入回收箱？'),
-      el('p','ctmb-description',reply?'本次回复的进度说明、执行步骤和最终答案将一起从本机移除，一个月内可整组恢复。你的消息会保留，账号仍保留原文。':'仅从本机对话中移除，一个月内可恢复。账号保留原文，后续回复仍可能使用它。'),
+      el('p','ctmb-description',reply?'这次回复的进度、执行步骤和最终答案会一起在本机隐藏，随时可整组恢复。你的提问和账号原文会保留。':'仅在本机隐藏，随时可以恢复。账号保留原文，后续回复仍可能使用它。'),
       sample,alert,footer);
     pop.showModal();no.focus({preventScroll:true});
   }
@@ -1380,7 +1371,7 @@ export function activate({onCleanup}={}){
   };
   function dispose(){
     if(dead)return;
-    dead=true;reading?.stop();observer.disconnect();clearTimeout(cleanupTimer);
+    dead=true;reading?.stop();observer.disconnect();
     window.removeEventListener('storage',onStorage);
     window.removeEventListener('popstate',queue);
     document.removeEventListener('visibilitychange',visibility);
