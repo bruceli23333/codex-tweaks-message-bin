@@ -6,6 +6,8 @@
 
 ## 最简单的安装方法
 
+**[Windows x64 安装套装](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/download/v1.3.0/Message-Bin-v1.3.0-Windows-x64.zip)　·　[通用插件 ZIP](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/download/v1.3.0/ct-message-bin-v1.3.0.zip)　·　[全部下载和校验值](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/tag/v1.3.0)**
+
 **已经装好 Codex Tweaks 和 Node.js？** 在本仓库的 **Releases** 下载 `ct-message-bin-v1.3.0.zip`，直接做第 3 步。
 
 1. 在已装好桌面客户端的电脑上，安装 [Node.js LTS](https://nodejs.org/zh-cn/download)。保留默认选项和 npm。装过就跳过。
@@ -15,8 +17,8 @@
 | 你的电脑 | 第 2 步用哪个安装包 |
 | --- | --- |
 | Windows 10 / 11，Intel 或 AMD 64 位 | 从本仓库 **Releases** 下载 `Message-Bin-v1.3.0-Windows-x64.zip`。解压外层 ZIP，运行其中的 Setup，保留内层插件 ZIP 供第 3 步使用。也可[单独下载原版 Setup](https://github.com/codex-tweaks/codex-tweaks/releases/download/v3.5.13/Codex-Tweaks-v3.5.13-windows-Setup-x86_64.exe)。 |
-| Windows ARM64，例如骁龙电脑 | 安装 [ARM64 版 Setup](https://github.com/codex-tweaks/codex-tweaks/releases/download/v3.5.13/Codex-Tweaks-v3.5.13-windows-Setup-arm64.exe)，另从本仓库 **Releases** 下载插件 ZIP。 |
-| Mac，苹果芯片或 Intel | 打开 [Mac 通用版 DMG](https://github.com/codex-tweaks/codex-tweaks/releases/download/v3.5.13/Codex-Tweaks-v3.5.13.dmg)，把应用拖入「应用程序」，另从本仓库 **Releases** 下载插件 ZIP。 |
+| Windows ARM64，例如骁龙电脑 | 安装 [ARM64 版 Setup](https://github.com/codex-tweaks/codex-tweaks/releases/download/v3.5.13/Codex-Tweaks-v3.5.13-windows-Setup-arm64.exe)，另下载[通用插件 ZIP](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/download/v1.3.0/ct-message-bin-v1.3.0.zip)。 |
+| Mac，苹果芯片或 Intel | 打开 [Mac 通用版 DMG](https://github.com/codex-tweaks/codex-tweaks/releases/download/v3.5.13/Codex-Tweaks-v3.5.13.dmg)，把应用拖入「应用程序」，另下载[通用插件 ZIP](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/download/v1.3.0/ct-message-bin-v1.3.0.zip)。 |
 
 安装 ZIP 无需 Git。首次编译可能需要访问 npm。Windows 可在「设置 → 系统 → 关于 → 系统类型」查看处理器架构。上游提供的 Windows 安装包使用自签名证书，Mac 版本尚未公证。请核对下载来源和校验值，遵守设备管理要求。
 
@@ -43,7 +45,7 @@ Linux、手机、普通浏览器以及无法连接 Codex Tweaks 的独立客户�
 
 ## 源码与测试
 
-插件入口为 [src/index.js](src/index.js)，清单为 [package.json](package.json)。[vendor/codex-tweaks](vendor/codex-tweaks) 固定到上游 v3.5.13 的提交 [49136d2](https://github.com/codex-tweaks/codex-tweaks/commit/49136d234cec07053b11257322f5cd061f9d4937)。克隆后运行 `git submodule update --init` 可取得配套工具源码。Releases 另提供同一提交的完整源码 ZIP。
+插件入口为 [src/index.js](src/index.js)，清单为 [package.json](package.json)。[vendor/codex-tweaks](vendor/codex-tweaks) 固定到上游 v3.5.13 的提交 [49136d2](https://github.com/codex-tweaks/codex-tweaks/commit/49136d234cec07053b11257322f5cd061f9d4937)。克隆后运行 `git submodule update --init` 可取得配套工具源码。另可下载[上游完整源码 ZIP](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/download/v1.3.0/Codex-Tweaks-v3.5.13-source.zip)。
 
 以下命令仅供开发测试使用。在仓库根目录运行，测试使用合成消息，浏览器网络请求在测试内被拦截。
 
