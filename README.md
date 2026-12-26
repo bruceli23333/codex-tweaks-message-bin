@@ -1,26 +1,44 @@
-# 消息回收箱 · Message Bin
+# Message Bin · ChatGPT 和 Codex 桌面消息回收箱
 
-给 ChatGPT / Codex 桌面客户端的单条消息加一个红色删除按钮。鼠标移到回复上，点击垃圾桶并确认，回复就会揉成一个纸团飞进标题旁的回收箱。后面的消息自动上移。
+**保留定稿，收起前几版。** 鼠标移到一条提问或一次回复上，点红色垃圾桶并确认。后文自动上移。想找回原文时，点标题旁的回收箱，一个月内可以原位恢复。
 
-**适用范围**　这是基于 [Codex Tweaks](https://github.com/codex-tweaks/codex-tweaks/tree/v3.5.13) 的非官方本机界面插件。仅在能连接该工具的桌面客户端中使用。**隐藏的内容仍保留在账号中，模型仍可能使用这些上下文。**
+Hide one prompt or an entire reply in ChatGPT and Codex desktop. Keep your place in the conversation and restore hidden messages for one month.
+
+[中文安装](#最简单的安装方法) · [English quick start](#english-quick-start) · [Windows x64 套装](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/download/v1.3.0/Message-Bin-v1.3.0-Windows-x64.zip) · [插件 ZIP](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/download/v1.3.0/ct-message-bin-v1.3.0.zip)
+
+![在模拟对话中运行 Message Bin，隐藏第一版答案，后文自动上移，再从标题旁的回收箱恢复。Demo showing a reply hidden and restored.](assets/message-bin.gif)
+
+这是基于 [Codex Tweaks](https://github.com/codex-tweaks/codex-tweaks/tree/v3.5.13) 的第三方桌面插件。**仅在本机隐藏，账号保留原文，模型仍可能使用这些上下文。** Local display only. Hidden messages remain in your account and may still be used as context.
+
+觉得有用，点右上角的 **Star** 收藏项目。遇到问题可在 [Issues](https://github.com/bruceli23333/codex-tweaks-message-bin/issues) 反馈，请隐去聊天内容和账号信息。
 
 ## 最简单的安装方法
 
-**[Windows x64 安装套装](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/download/v1.3.0/Message-Bin-v1.3.0-Windows-x64.zip)　·　[通用插件 ZIP](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/download/v1.3.0/ct-message-bin-v1.3.0.zip)　·　[全部下载和校验值](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/tag/v1.3.0)**
-
-**已经装好 Codex Tweaks 和 Node.js？** 在本仓库的 **Releases** 下载 `ct-message-bin-v1.3.0.zip`，直接做第 3 步。
+**已经装好 Codex Tweaks 和 Node.js？** 下载[插件 ZIP](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/download/v1.3.0/ct-message-bin-v1.3.0.zip)，直接做第 3 步。
 
 1. 在已装好桌面客户端的电脑上，安装 [Node.js LTS](https://nodejs.org/zh-cn/download)。保留默认选项和 npm。装过就跳过。
 2. 按下表安装 **Codex Tweaks**，打开它。若提示「重启并连接」，先保存工作再确认。等到概览显示「已连接 Codex」。
-3. 在 Codex Tweaks 中打开 **功能包 → 安装本地包 → 选择 ZIP 文件**，选择 **`ct-message-bin-v1.3.0.zip`**。等待编译完成，打开 **`ct-message-bin`** 的开关。Mac 可直接选择 ZIP；若系统自动解压，选择含 `package.json` 的文件夹。
+3. 在 Codex Tweaks 中打开 **功能包 → 安装本地包 → 选择 ZIP 文件**，选择 **`ct-message-bin-v1.3.0.zip`**。等待编译完成，打开 **`ct-message-bin`** 的开关。若 Mac 自动解压，选择含 `package.json` 的文件夹。
 
 | 你的电脑 | 第 2 步用哪个安装包 |
 | --- | --- |
-| Windows 10 / 11，Intel 或 AMD 64 位 | 从本仓库 **Releases** 下载 `Message-Bin-v1.3.0-Windows-x64.zip`。解压外层 ZIP，运行其中的 Setup，保留内层插件 ZIP 供第 3 步使用。也可[单独下载原版 Setup](https://github.com/codex-tweaks/codex-tweaks/releases/download/v3.5.13/Codex-Tweaks-v3.5.13-windows-Setup-x86_64.exe)。 |
+| Windows 10 / 11，Intel 或 AMD 64 位 | 下载 [Windows x64 套装](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/download/v1.3.0/Message-Bin-v1.3.0-Windows-x64.zip)。解压外层 ZIP，运行其中的 Setup，保留内层插件 ZIP 供第 3 步使用。也可[单独下载原版 Setup](https://github.com/codex-tweaks/codex-tweaks/releases/download/v3.5.13/Codex-Tweaks-v3.5.13-windows-Setup-x86_64.exe)。 |
 | Windows ARM64，例如骁龙电脑 | 安装 [ARM64 版 Setup](https://github.com/codex-tweaks/codex-tweaks/releases/download/v3.5.13/Codex-Tweaks-v3.5.13-windows-Setup-arm64.exe)，另下载[通用插件 ZIP](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/download/v1.3.0/ct-message-bin-v1.3.0.zip)。 |
 | Mac，苹果芯片或 Intel | 打开 [Mac 通用版 DMG](https://github.com/codex-tweaks/codex-tweaks/releases/download/v3.5.13/Codex-Tweaks-v3.5.13.dmg)，把应用拖入「应用程序」，另下载[通用插件 ZIP](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/download/v1.3.0/ct-message-bin-v1.3.0.zip)。 |
 
-安装 ZIP 无需 Git。首次编译可能需要访问 npm。Windows 可在「设置 → 系统 → 关于 → 系统类型」查看处理器架构。上游提供的 Windows 安装包使用自签名证书，Mac 版本尚未公证。请核对下载来源和校验值，遵守设备管理要求。
+安装 ZIP 无需 Git。首次编译可能需要访问 npm。Windows 可在「设置 → 系统 → 关于 → 系统类型」查看处理器架构。上游提供的 Windows 安装包使用自签名证书，Mac 版本尚未公证。请核对[下载来源和校验值](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/tag/v1.3.0)，遵守设备管理要求。
+
+## English quick start
+
+Already using Codex Tweaks with Node.js? [Download the plugin ZIP](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/download/v1.3.0/ct-message-bin-v1.3.0.zip) and skip to step 3.
+
+1. Install [Node.js LTS](https://nodejs.org/en/download) with npm on a computer running a compatible desktop client.
+2. On Windows x64, unzip the [bundle](https://github.com/bruceli23333/codex-tweaks-message-bin/releases/download/v1.3.0/Message-Bin-v1.3.0-Windows-x64.zip) and run Setup. On Windows ARM64 or Mac, get [Codex Tweaks for your platform](https://github.com/codex-tweaks/codex-tweaks/releases/tag/v3.5.13) and the plugin ZIP separately. Open Codex Tweaks and connect it to the desktop client.
+3. Under **Packages (功能包)**, install a local package from `ct-message-bin-v1.3.0.zip`. Enable `ct-message-bin` after compilation.
+
+Hover over a message, click the red bin and confirm with **移入回收箱**. To undo, open the bin next to the conversation title and click **恢复**. After one calendar month the message stays hidden locally. Disabling the plugin reveals the original conversation.
+
+The demo uses sample messages. The controls are in Chinese. Codex Tweaks uses a local debugging connection that gives plugins access to your chat window. This plugin runs in the renderer, with no Node backend or network requests. Tested on Windows x64. Windows ARM64 and Mac await device testing.
 
 ## 怎么用
 
