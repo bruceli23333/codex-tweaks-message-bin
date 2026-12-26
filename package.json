@@ -1,0 +1,17 @@
+{
+  "name": "ct-message-bin",
+  "version": "1.3.0",
+  "license": "MIT",
+  "private": true,
+  "description": "在 ChatGPT 和 Codex 桌面对话中逐条移除消息、自动收起行高，一个月内可在本机恢复。",
+  "type": "module",
+  "dependencies": {},
+  "codexTweaks": {
+    "apiVersion": 3,
+    "entrypoints": {
+      "renderer": "src/index.js"
+    },
+    "priority": 100,
+    "packageDependencies": {}
+  }
+}

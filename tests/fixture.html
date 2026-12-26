@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Split transcript fixture</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; display: flex; color: #222; font: 16px/24px sans-serif }
+  section { display: flex; flex-direction: column; width: 50%; height: 100vh }
+  header, [role=tablist], button, .turn-action-controls { display: flex; align-items: center; gap: 6px }
+  header { padding: 8px 14px; min-height: 54px; border-bottom: 1px solid #ddd }
+  button { background: transparent; font: inherit; color: inherit; border: 0; padding: 4px }
+  [aria-haspopup] { flex: 1; min-width: 0 }
+  .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .thread-scroll-container { flex: 1; overflow: auto; padding: 24px }
+  article { margin-bottom: 36px }
+  article > * { margin-bottom: 12px }
+  [data-user-message-bubble] { width: fit-content; margin-left: auto; padding: 10px 18px; background: #def }
+  [data-response-body] { padding: 6px 0 }
+  .turn-action-controls { opacity: 0 }
+  .answer:hover .turn-action-controls { opacity: 1 }
+</style>
+<section id="left" data-thread-id="sample-a">
+  <header><button aria-haspopup="menu"><span class="truncate">Demo A</span><span id="arrow">⌄</span></button></header>
+  <div class="thread-scroll-container"></div>
+</section>
+<section id="right" data-thread-id="sample-b">
+  <header><div role="tablist"><button role="tab" aria-selected="true">Demo B</button><button>+</button></div></header>
+  <div class="thread-scroll-container"></div>
+</section>
+<template>
+  <article data-turn-key="one">
+    <div class="ask" data-content-search-unit-key="one:0:user">
+      <div data-user-message-bubble>Choose a shape.</div>
+    </div>
+    <div class="progress" data-content-search-unit-key="one:1:assistant">
+      <div data-response-body>Comparing shapes.</div>
+    </div>
+    <button data-workflow-step>One step</button>
+    <div class="answer" data-content-search-unit-key="one:2:assistant">
+      <div data-response-body>A circle.</div>
+      <div class="turn-action-controls"><button>Copy</button><button>Read</button></div>
+    </div>
+  </article>
+  <article data-turn-key="two">
+    <div data-content-search-unit-key="two:0:user"><div data-user-message-bubble>One more?</div></div>
+    <div data-content-search-unit-key="two:1:assistant"><div data-response-body>A triangle.</div></div>
+  </article>
+</template>
+<script>
+  // Deliberately reuse all turn IDs and text in two different conversations.
+  for (const port of document.querySelectorAll('.thread-scroll-container')) {
+    port.append(document.querySelector('template').content.cloneNode(true));
+  }
+</script>
+</html>

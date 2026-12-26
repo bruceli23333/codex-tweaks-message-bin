@@ -1,0 +1,3 @@
+[submodule "vendor/codex-tweaks"]
+	path = vendor/codex-tweaks
+	url = https://github.com/codex-tweaks/codex-tweaks.git
